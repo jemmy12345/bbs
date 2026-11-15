@@ -156,6 +156,15 @@ public interface SysUserMapper
     public int incrementBbsPoints(@Param("userId") String userId, @Param("points") Integer points);
 
     /**
+     * 增加用户论坛积分，但不刷新用户表的更新时间（匿名积分专用）
+     *
+     * @param userId 用户ID
+     * @param points 增加积分
+     * @return 结果
+     */
+    public int incrementBbsPointsSilently(@Param("userId") String userId, @Param("points") Integer points);
+
+    /**
      * 扣减用户论坛积分（仅当积分余额足够时才扣减）
      *
      * @param userId 用户ID

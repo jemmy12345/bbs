@@ -55,10 +55,8 @@ try {
   $safeContent = '<p>这是用于流程验证的普通意见反馈内容，描述清楚背景、问题和建议。</p>'
   $safePre = Precheck $tokens['zhangsan'] 'post' $safeTitle $safeContent
   $safePost = @{
-    categoryId = 1
     title = $safeTitle
     content = $safeContent
-    summary = '普通意见反馈内容'
     postType = 'share'
     isAnonymous = '0'
     status = '0'
@@ -93,10 +91,8 @@ try {
       }
 
       $riskPost = @{
-        categoryId = 1
         title = $riskTitle
         content = '<p>我要打人。</p>'
-        summary = '流程验证'
         postType = 'share'
         isAnonymous = '0'
         status = '0'

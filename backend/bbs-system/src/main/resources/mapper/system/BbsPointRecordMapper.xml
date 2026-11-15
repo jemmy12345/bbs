@@ -22,6 +22,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         (#{userId}, #{actionType}, #{bizType}, #{bizId}, #{pointChange}, #{remark}, #{delFlag}, #{createBy}, now(), #{updateBy}, now())
     </insert>
 
+    <!-- 匿名积分按天累计：同一账号、同一类型每天只有一条流水，当天再发布则累加积分；
+         时间只记到当天0点（update_time 必须显式赋值，否则会被 ON UPDATE 刷新成当前时间） -->
+    <insert id="upsertDaily" parameterType="BbsPointRecord">
+        insert into bbs_point_record
+        (user_id, action_type, biz_type, biz_id, point_change, remark, del_flag, create_by, create_time, update_by, update_time)
+        values
+        (#{userId}, #{actionType}, #{bizType}, #{bizId}, #{pointChange}, #{remark}, #{delFlag}, #{createBy}, curdate(), #{updateBy}, curdate())
+        on duplicate key update
+            point_change = point_change + values(point_change),
+            update_time = curdate()
+    </insert>
+
     <select id="selectUserPointRecords" resultMap="PointRecordResult">
         select record_id, user_id, action_type, biz_type, biz_id, point_change, remark, del_flag, create_time
         from bbs_point_record

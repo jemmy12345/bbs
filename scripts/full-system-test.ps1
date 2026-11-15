@@ -285,10 +285,6 @@ try {
             param($r)
             if ($r.code -ne 200) { throw "路由接口 code=$($r.code)" }
         } | Out-Null
-        Test-Endpoint "帖子分类列表" "GET" "$BackendUrl/bbs/category/list?pageNum=1&pageSize=20" $null $adminToken {
-            param($r)
-            if ($null -eq $r.rows -and $null -eq $r.data) { throw "未返回列表数据" }
-        } | Out-Null
         Test-Endpoint "帖子列表" "GET" "$BackendUrl/bbs/post/list?pageNum=1&pageSize=10" $null $adminToken {
             param($r)
             if ($null -eq $r.rows) { throw "未返回 rows" }

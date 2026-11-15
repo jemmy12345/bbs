@@ -18,20 +18,6 @@
             <span class="nav-item" :class="{ active: currentNav === 'idea' }" @click="handleNavClick('idea')">
               {{ $t('layoutAuth.idea') }}
             </span>
-            <!-- <el-dropdown @command="handleCategoryNav" trigger="hover">
-              <span class="nav-item">
-                分类 <i class="el-icon-arrow-down"></i>
-              </span>
-              <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
-                  v-for="category in categoryList" 
-                  :key="category.categoryId"
-                  :command="category.categoryId"
-                >
-                  {{ category.categoryName }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </el-dropdown> -->
             <!-- <span 
               class="nav-item" 
               :class="{ active: currentNav === 'hot' }"
@@ -85,30 +71,6 @@
     <!-- 主体内容区域 -->
     <div class="bbs-body">
       <!-- <aside class="bbs-sidebar" v-if="!isMobile">
-        <div class="sidebar-section">
-          <div class="section-title">热门分类</div>
-          <div class="category-list">
-            <div 
-              class="category-item" 
-              :class="{ active: activeCategory === null }"
-              @click="handleCategoryChange(null)"
-            >
-              <span class="category-name">全部</span>
-              <span class="category-count">({{ totalPosts }})</span>
-            </div>
-            <div 
-              v-for="category in categoryList" 
-              :key="category.categoryId"
-              class="category-item"
-              :class="{ active: activeCategory === category.categoryId }"
-              @click="handleCategoryChange(category.categoryId)"
-            >
-              <span class="category-name">{{ category.categoryName }}</span>
-              <span class="category-count">({{ category.postCount }})</span>
-            </div>
-          </div>
-        </div>
-
         <div class="sidebar-section hot-posts-section">
           <div class="section-title">热门文章</div>
           <div class="hot-posts-list">
@@ -136,7 +98,6 @@
 </template>
 
 <script>
-import { getHotCategories } from "@/api/bbs/category";
 import { getHotPosts } from "@/api/bbs/post";
 import { getUnreadCount } from "@/api/bbs/notification";
 import { getToken } from "@/utils/auth";
@@ -152,12 +113,9 @@ export default {
   },
   data() {
     return {
-      categoryList: [],
       hotPosts: [],
-      totalPosts: 0,
       searchKeyword: '',
       isMobile: false,
-      activeCategory: null,
       currentNav: 'home',
       unreadCount: 0,
       changePwdVisible: false,
@@ -181,13 +139,10 @@ export default {
     }
   },
   created() {
-    this.getCategoryList();
     this.getHotPosts();
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile);
     this.updateFromRoute();
-    // 监听帖子发布事件，更新分类数目
-    this.$root.$on('bbs:post-published', this.handlePostPublished);
     // 如果已登录，获取未读消息数
     if (this.isLoggedIn) {
       this.getUnreadCount();
@@ -199,8 +154,6 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.checkMobile);
-    // 移除事件监听
-    this.$root.$off('bbs:post-published', this.handlePostPublished);
     // 清除定时器
     if (this.notificationTimer) {
       clearInterval(this.notificationTimer);
@@ -230,39 +183,14 @@ export default {
           this.currentNav = 'home';
         }
       }
-      if (this.$route.query.categoryId) {
-        this.activeCategory = parseInt(this.$route.query.categoryId);
-      } else {
-        this.activeCategory = null;
-      }
       if (this.$route.query.keyword) {
         this.searchKeyword = this.$route.query.keyword;
       }
-    },
-    getCategoryList() {
-      getHotCategories().then(response => {
-        this.categoryList = response.data || response.rows || [];
-        this.totalPosts = this.categoryList.reduce((sum, cat) => sum + (cat.postCount || 0), 0);
-      });
     },
     getHotPosts() {
       getHotPosts(5).then(response => {
         this.hotPosts = response.data || [];
       });
-    },
-    handleCategoryChange(categoryId) {
-      this.activeCategory = categoryId;
-      this.$router.push({
-        path: '/index',
-        query: {
-          ...this.$route.query,
-          categoryId: categoryId || undefined,
-          nav: this.currentNav === 'home' ? undefined : this.currentNav
-        }
-      });
-    },
-    handleCategoryNav(categoryId) {
-      this.handleCategoryChange(categoryId);
     },
     handleNavClick(nav) {
       this.currentNav = nav;
@@ -282,8 +210,7 @@ export default {
         path: '/index',
         query: {
           ...this.$route.query,
-          nav: nav === 'home' ? undefined : nav,
-          categoryId: this.activeCategory || undefined
+          nav: nav === 'home' ? undefined : nav
         }
       });
     },
@@ -314,7 +241,6 @@ export default {
         path: "/post/" + postId,
         query: {
           page: currentQuery.page || undefined,
-          categoryId: currentQuery.categoryId || undefined,
           nav: currentQuery.nav || undefined,
           keyword: currentQuery.keyword || undefined
         }
@@ -374,10 +300,6 @@ export default {
       }).catch(() => {
         // 忽略错误，避免影响其他功能
       });
-    },
-    handlePostPublished(categoryId) {
-      // 当帖子发布成功后，重新获取分类列表以更新数目
-      this.getCategoryList();
     }
   }
 };
@@ -522,44 +444,6 @@ export default {
   margin-bottom: 15px;
   padding-bottom: 10px;
   border-bottom: 2px solid #ff4757;
-}
-
-.category-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.category-item {
-  padding: 12px 10px;
-  cursor: pointer;
-  border-radius: 4px;
-  margin-bottom: 5px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: all 0.3s;
-}
-
-.category-item:hover {
-  background: #f0f9ff;
-}
-
-.category-item.active {
-  background: #1890ff;
-  color: white;
-}
-
-.category-name {
-  font-size: 14px;
-}
-
-.category-count {
-  font-size: 12px;
-  color: #999;
-}
-
-.category-item.active .category-count {
-  color: rgba(255, 255, 255, 0.8);
 }
 
 /* 热门文章 */

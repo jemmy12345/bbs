@@ -213,6 +213,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where user_id = #{userId} and del_flag = '0'
 	</update>
 
+	<!-- 匿名积分专用：只加分，不刷新 update_time -->
+	<update id="incrementBbsPointsSilently">
+		update sys_user
+		set bbs_points = ifnull(bbs_points, 0) + #{points}
+		where user_id = #{userId} and del_flag = '0'
+	</update>
+
 	<update id="decrementBbsPoints">
 		update sys_user
 		set bbs_points = ifnull(bbs_points, 0) - #{points}, update_time = sysdate()

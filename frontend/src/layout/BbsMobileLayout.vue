@@ -64,27 +64,7 @@
         >
           最新
         </div>
-        <el-dropdown @command="handleCategoryNav" trigger="click" class="category-dropdown">
-          <div class="nav-tab">
-            分类 <i class="el-icon-arrow-down"></i>
-          </div>
-          <el-dropdown-menu slot="dropdown" class="category-menu">
-            <el-dropdown-item 
-              :command="null"
-              :class="{ active: activeCategory === null }"
-            >
-              全部 ({{ totalPosts }})
-            </el-dropdown-item>
-            <el-dropdown-item 
-              v-for="category in categoryList" 
-              :key="category.categoryId"
-              :command="category.categoryId"
-              :class="{ active: activeCategory === category.categoryId }"
-            >
-              {{ category.categoryName }} ({{ category.postCount }})
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </el-dropdown> -->
+        -->
       </div>
     </div>
 
@@ -114,36 +94,13 @@
         <i class="el-icon-user"></i>
         <span>{{ $t('bbs.userCenter.userCenter') }}</span>
       </div>
-      <!-- <div class="footer-item" @click="showCategoryDrawer = true">
-        <i class="el-icon-menu"></i>
-        <span>分类</span>
-      </div> -->
     </div>
-
-    <!-- 分类抽屉 -->
-    <el-drawer :title="$t('bbs.selectCategory')" :visible.sync="showCategoryDrawer" direction="btt" size="60%"
-      :with-header="true">
-      <div class="category-drawer-content">
-        <div class="drawer-category-item" :class="{ active: activeCategory === null }"
-          @click="handleCategorySelect(null)">
-          <span class="category-name">{{ $t('bbs.all') }}</span>
-          <span class="category-count">({{ totalPosts }})</span>
-        </div>
-        <div v-for="category in categoryList" :key="category.categoryId" class="drawer-category-item"
-          :class="{ active: activeCategory === category.categoryId }"
-          @click="handleCategorySelect(category.categoryId)">
-          <span class="category-name">{{ category.categoryName }}</span>
-          <span class="category-count">({{ category.postCount }})</span>
-        </div>
-      </div>
-    </el-drawer>
 
     <change-password-dialog :visible.sync="changePwdVisible" />
   </div>
 </template>
 
 <script>
-import { getHotCategories } from "@/api/bbs/category";
 import { getHotPosts } from "@/api/bbs/post";
 import { getUnreadCount } from "@/api/bbs/notification";
 import { getToken } from "@/utils/auth";
@@ -159,13 +116,9 @@ export default {
   },
   data() {
     return {
-      categoryList: [],
       hotPosts: [],
-      totalPosts: 0,
       searchKeyword: '',
-      activeCategory: null,
       currentNav: 'home',
-      showCategoryDrawer: false,
       unreadCount: 0,
       changePwdVisible: false,
       notificationTimer: null,
@@ -188,11 +141,8 @@ export default {
     }
   },
   created() {
-    this.getCategoryList();
     this.getHotPosts();
     this.updateFromRoute();
-    // 监听帖子发布事件，更新分类数目
-    this.$root.$on('bbs:post-published', this.handlePostPublished);
     // 如果已登录，获取未读消息数
     if (this.isLoggedIn) {
       this.getUnreadCount();
@@ -204,7 +154,6 @@ export default {
   },
   beforeDestroy() {
     // 移除事件监听
-    this.$root.$off('bbs:post-published', this.handlePostPublished);
     // 清除定时器
     if (this.notificationTimer) {
       clearInterval(this.notificationTimer);
@@ -220,11 +169,6 @@ export default {
       if (this.$route.path === '/topic') {
         this.currentNav = 'topic';
       }
-      if (this.$route.query.categoryId) {
-        this.activeCategory = parseInt(this.$route.query.categoryId);
-      } else {
-        this.activeCategory = null;
-      }
       if (this.$route.path !== '/topic' && this.$route.query.nav) {
         this.currentNav = this.$route.query.nav;
       } else if (this.$route.path !== '/topic') {
@@ -234,34 +178,10 @@ export default {
         this.searchKeyword = this.$route.query.keyword;
       }
     },
-    getCategoryList() {
-      getHotCategories().then(response => {
-        this.categoryList = response.data || response.rows || [];
-        this.totalPosts = this.categoryList.reduce((sum, cat) => sum + (cat.postCount || 0), 0);
-      });
-    },
     getHotPosts() {
       getHotPosts(5).then(response => {
         this.hotPosts = response.data || [];
       });
-    },
-    handleCategoryChange(categoryId) {
-      this.activeCategory = categoryId;
-      this.showCategoryDrawer = false;
-      this.$router.push({
-        path: '/index',
-        query: {
-          ...this.$route.query,
-          categoryId: categoryId || undefined,
-          nav: this.currentNav === 'home' ? undefined : this.currentNav
-        }
-      });
-    },
-    handleCategorySelect(categoryId) {
-      this.handleCategoryChange(categoryId);
-    },
-    handleCategoryNav(categoryId) {
-      this.handleCategoryChange(categoryId);
     },
     handleNavClick(nav) {
       this.currentNav = nav;
@@ -273,8 +193,7 @@ export default {
         path: '/index',
         query: {
           ...this.$route.query,
-          nav: nav === 'home' ? undefined : nav,
-          categoryId: this.activeCategory || undefined
+          nav: nav === 'home' ? undefined : nav
         }
       });
     },
@@ -305,7 +224,6 @@ export default {
         path: "/post/" + postId,
         query: {
           page: currentQuery.page || undefined,
-          categoryId: currentQuery.categoryId || undefined,
           nav: currentQuery.nav || undefined,
           keyword: currentQuery.keyword || undefined
         }
@@ -351,10 +269,6 @@ export default {
     },
     goHome() {
       this.$router.push({ path: "/index" });
-    },
-    handlePostPublished(categoryId) {
-      // 当帖子发布成功后，重新获取分类列表以更新数目
-      this.getCategoryList();
     },
     handleUserCenter() {
       this.$router.push({ path: "/usercenter" });
@@ -482,23 +396,6 @@ export default {
   }
 }
 
-.category-dropdown {
-  .nav-tab {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-}
-
-.category-menu {
-  .el-dropdown-menu__item {
-    &.active {
-      color: #1890ff;
-      background: #f0f9ff;
-    }
-  }
-}
-
 /* 主体内容区域 */
 .bbs-mobile-body {
   flex: 1;
@@ -559,48 +456,6 @@ export default {
 
   &:active {
     opacity: 0.7;
-  }
-}
-
-/* 分类抽屉 */
-.category-drawer-content {
-  padding: 10px;
-}
-
-.drawer-category-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px;
-  margin-bottom: 10px;
-  background: white;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #e0e0e0;
-
-  &:active {
-    opacity: 0.7;
-  }
-
-  &.active {
-    background: #1890ff;
-    color: white;
-    border-color: #1890ff;
-
-    .category-count {
-      color: rgba(255, 255, 255, 0.8);
-    }
-  }
-
-  .category-name {
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  .category-count {
-    font-size: 14px;
-    color: #999;
   }
 }
 </style>

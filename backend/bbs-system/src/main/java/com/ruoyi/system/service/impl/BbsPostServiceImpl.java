@@ -22,7 +22,6 @@ import com.ruoyi.system.mapper.BbsLikeMapper;
 import com.ruoyi.system.mapper.BbsCollectMapper;
 import com.ruoyi.system.mapper.BbsPostMapper;
 import com.ruoyi.system.mapper.BbsCommentMapper;
-import com.ruoyi.system.mapper.BbsCategoryMapper;
 import com.ruoyi.system.mapper.BbsTagMapper;
 import com.ruoyi.system.mapper.BbsPostTagMapper;
 import com.ruoyi.system.service.IBbsPostService;
@@ -47,9 +46,6 @@ public class BbsPostServiceImpl implements IBbsPostService
 
     @Autowired
     private BbsCollectMapper bbsCollectMapper;
-
-    @Autowired
-    private BbsCategoryMapper bbsCategoryMapper;
 
     @Autowired
     private BbsCommentMapper bbsCommentMapper;
@@ -227,11 +223,6 @@ public class BbsPostServiceImpl implements IBbsPostService
         {
             syncPostTags(bbsPost.getPostId(), bbsPost.getTags());
         }
-        // 增加分类帖子数（只有审核通过或直接发布的才增加，草稿不增加）
-        if (bbsPost.getCategoryId() != null && "0".equals(bbsPost.getStatus()))
-        {
-            bbsCategoryMapper.incrementPostCount(bbsPost.getCategoryId());
-        }
         return bbsPost.getPostId();
     }
 
@@ -261,12 +252,6 @@ public class BbsPostServiceImpl implements IBbsPostService
     @Override
     public int deleteBbsPostByIds(Long[] postIds)
     {
-        for (Long postId : postIds) {
-            BbsPost bbsPost = bbsPostMapper.selectBbsPostById(postId);
-            if(bbsPost != null && bbsPost.getCategoryId()!=null){
-                bbsCategoryMapper.decrementPostCount(bbsPost.getCategoryId());
-            }
-        }
         return bbsPostMapper.deleteBbsPostByIds(postIds);
     }
 
@@ -279,11 +264,6 @@ public class BbsPostServiceImpl implements IBbsPostService
     @Override
     public int deleteBbsPostById(Long postId)
     {
-
-        BbsPost bbsPost = bbsPostMapper.selectBbsPostById(postId);
-        if(bbsPost != null && bbsPost.getCategoryId()!=null){
-            bbsCategoryMapper.decrementPostCount(bbsPost.getCategoryId());
-        }
         return bbsPostMapper.deleteBbsPostById(postId);
     }
 
@@ -297,13 +277,6 @@ public class BbsPostServiceImpl implements IBbsPostService
     @Transactional
     public int realDeleteBbsPostByIds(Long[] postIds)
     {
-        // 减少分类帖子数
-        for (Long postId : postIds) {
-            BbsPost bbsPost = bbsPostMapper.selectBbsPostById(postId);
-            if(bbsPost != null && bbsPost.getCategoryId() != null){
-                bbsCategoryMapper.decrementPostCount(bbsPost.getCategoryId());
-            }
-        }
         return bbsPostMapper.realDeleteBbsPostByIds(postIds);
     }
 
@@ -436,11 +409,6 @@ public class BbsPostServiceImpl implements IBbsPostService
                 post.setStatus("0");
                 post.setAuditReason(null); // 清除审核不通过原因
                 bbsPostMapper.updateBbsPost(post);
-                // 如果之前是待审核状态，现在审核通过，需要增加分类帖子数
-                if (post.getCategoryId() != null)
-                {
-                    bbsCategoryMapper.incrementPostCount(post.getCategoryId());
-                }
                 successCount++;
             }
         }
@@ -527,21 +495,11 @@ public class BbsPostServiceImpl implements IBbsPostService
                     // 当前是下架状态，执行上架操作
                     post.setStatus("0"); // 设置为正常状态
                     bbsPostMapper.updateBbsPost(post);
-                    // 上架后需要增加分类帖子数
-                    if (post.getCategoryId() != null)
-                    {
-                        bbsCategoryMapper.incrementPostCount(post.getCategoryId());
-                    }
                     successCount++;
                 }
                 else if ("0".equals(originalStatus) || "2".equals(originalStatus) || "3".equals(originalStatus))
                 {
                     // 当前是正常、待审核或审核不通过状态，执行下架操作
-                    // 下架前先减少分类帖子数（只有正常状态的才减少）
-                    if (post.getCategoryId() != null && "0".equals(originalStatus))
-                    {
-                        bbsCategoryMapper.decrementPostCount(post.getCategoryId());
-                    }
                     post.setStatus("1"); // 设置为已关闭状态
                     bbsPostMapper.updateBbsPost(post);
                     successCount++;

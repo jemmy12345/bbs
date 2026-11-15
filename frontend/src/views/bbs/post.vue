@@ -52,7 +52,6 @@
                   }}
                 </div>
                 <div class="meta-detail">
-                  <!-- <span>{{ post.categoryName }}</span> -->
                  
                   
                   <span>{{

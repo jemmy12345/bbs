@@ -17,20 +17,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item :label="$t('bbsExtra.article.category')" prop="categoryId">
-        <el-select
-          v-model="queryParams.categoryId"
-          :placeholder="$t('bbsExtra.article.categoryPh')"
-          clearable
-          style="width: 200px"
-        >
-          <el-option
-            v-for="category in categoryList"
-            :key="category.categoryId"
-            :label="category.categoryName"
-            :value="category.categoryId"
-          />
-        </el-select>
       </el-form-item>
       <el-form-item :label="$t('bbsExtra.article.auditStatus')" prop="status">
         <el-select
@@ -303,7 +289,6 @@
                 style="margin-right: 5px"
                 >{{ $t('bbsExtra.article.top') }}</el-tag
               >
-              <!-- <span style="margin-right: 10px;">分类：{{ previewPost.categoryName }}</span> -->
               <span style="margin-right: 10px"
                 >{{ $t('bbsExtra.article.authorColon') }}{{
                   previewPost.isAnonymous === "1"
@@ -347,7 +332,6 @@ import {
   rejectPosts,
   toggleTop,
 } from "@/api/bbs/post";
-import { listCategory } from "@/api/bbs/category";
 
 export default {
   name: "BbsArticle",
@@ -365,14 +349,11 @@ export default {
       total: 0,
       // 文章表格数据
       postList: [],
-      // 分类列表
-      categoryList: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
         title: undefined,
-        categoryId: undefined,
         status: undefined,
       },
       // 预览相关
@@ -391,7 +372,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getCategoryList();
     this.getAuditEnabled();
   },
   methods: {
@@ -423,12 +403,6 @@ export default {
         .catch(() => {
           this.loading = false;
         });
-    },
-    /** 查询分类列表 */
-    getCategoryList() {
-      listCategory().then((response) => {
-        this.categoryList = response.data || response.rows || [];
-      });
     },
     /** 搜索按钮操作 */
     handleQuery() {

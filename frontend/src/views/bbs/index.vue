@@ -1,26 +1,5 @@
 <template>
   <div class="bbs-content">
-    <!-- 分类标题和统计 -->
-    <div class="category-header" v-if="activeCategory">
-      <h2 class="category-title">{{ currentCategoryName }}</h2>
-      <div class="category-count">
-        {{ $t("bbs.totalPosts", { count: total }) }}
-      </div>
-    </div>
-
-    <!-- 移动端分类选择器 -->
-    <!-- <div class="mobile-category-selector" v-if="isMobile">
-      <el-select v-model="activeCategory" placeholder="选择分类" @change="handleCategoryChange" style="width: 100%;" size="small">
-        <el-option label="全部" :value="null"></el-option>
-        <el-option
-          v-for="category in categoryList"
-          :key="category.categoryId"
-          :label="category.categoryName"
-          :value="category.categoryId"
-        />
-      </el-select>
-    </div> -->
-
     <!-- 主体两栏布局 -->
     <div class="main-layout">
 
@@ -234,16 +213,6 @@
       style="max-height: 95vh; overflow-y: auto"
     >
       <el-form ref="form" :model="form" :rules="rules" label-width="120px" :label-position="isMobile?'top':'right'">
-        <!-- <el-form-item label="分类" prop="categoryId">
-          <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%;">
-            <el-option
-              v-for="category in categoryList"
-              :key="category.categoryId"
-              :label="category.categoryName"
-              :value="category.categoryId"
-            />
-          </el-select>
-        </el-form-item> -->
         <el-form-item :label="$t('bbs.postTypeLabel')" prop="postType">
           <el-select
             v-model="form.postType"
@@ -449,7 +418,6 @@
 
 <script>
 import { listPost, addPost, getPost, updatePost, generatePostByAi, getHotPosts, getHotTags, getPointRank, getTodayCheckin, doCheckin } from "@/api/bbs/post";
-import { listCategory } from "@/api/bbs/category";
 import { precheckContent } from "@/api/bbs/moderation";
 import { listDeptForPost, listDept } from "@/api/system/dept";
 import { mapGetters } from "vuex";
@@ -474,22 +442,18 @@ export default {
     return {
       loading: false,
       postList: [],
-      categoryList: [],
       deptList: [],
       total: 0,
-      activeCategory: null,
       sortType: "latest",
       currentNav: "home",
       queryParams: {
         pageNum: 1,
         pageSize: 10,
         title: null,
-        categoryId: null,
       },
       dialogVisible: false,
       form: {
         postId: null,
-        categoryId: null,
         title: "",
         content: "",
         isAnonymous: "1",
@@ -520,13 +484,6 @@ export default {
       const permissions = this.permissions || [];
       const roles = this.roles || [];
       return permissions.includes("*:*:*") || roles.includes("admin");
-    },
-    currentCategoryName() {
-      if (!this.activeCategory) return "";
-      const category = this.categoryList.find(
-        (c) => c.categoryId === this.activeCategory
-      );
-      return category ? category.categoryName : "";
     },
     radarTopics() {
       return this.extractTopicKeywords([
@@ -663,7 +620,6 @@ export default {
     },
   },
   created() {
-    this.getCategoryList();
     this.getDeptList();
     this.getHotPostList();
     this.getPointRankList();
@@ -673,9 +629,6 @@ export default {
     window.addEventListener("resize", this.checkMobile);
 
     // 监听路由参数变化
-    if (this.$route.query.categoryId) {
-      this.activeCategory = parseInt(this.$route.query.categoryId);
-    }
     if (this.$route.query.nav) {
       this.currentNav = this.$route.query.nav;
     }
@@ -726,11 +679,6 @@ export default {
       }
     },
     $route(to) {
-      if (to.query.categoryId) {
-        this.activeCategory = parseInt(to.query.categoryId);
-      } else {
-        this.activeCategory = null;
-      }
       if (to.query.nav) {
         this.currentNav = to.query.nav;
       } else {
@@ -802,7 +750,6 @@ export default {
     },
     getList() {
       this.loading = true;
-      this.queryParams.categoryId = this.activeCategory;
 
       // 根据导航切换排序
       if (this.currentNav === "hot") {
@@ -896,7 +843,6 @@ export default {
               this.queryParams.pageNum > 1
                 ? this.queryParams.pageNum
                 : undefined,
-            categoryId: this.activeCategory || undefined,
             nav: this.currentNav === "home" ? undefined : this.currentNav,
             keyword: this.queryParams.title || undefined,
           },
@@ -904,11 +850,6 @@ export default {
         .then(() => {
           this.getList();
         });
-    },
-    getCategoryList() {
-      listCategory().then((response) => {
-        this.categoryList = response.data || response.rows || [];
-      });
     },
     getDeptList() {
       // 使用listDeptForPost接口，不需要权限
@@ -936,24 +877,6 @@ export default {
         });
     },
 
-    handleCategoryChange(categoryId) {
-      this.activeCategory = categoryId;
-      this.queryParams.pageNum = 1;
-      // 更新路由参数
-      this.$router
-        .push({
-          path: "/index",
-          query: {
-            ...this.$route.query,
-            categoryId: categoryId || undefined,
-            nav: this.currentNav === "home" ? undefined : this.currentNav,
-            page: undefined, // 切换分类时重置页数
-          },
-        })
-        .then(() => {
-          this.getList();
-        });
-    },
     handleNavClick(nav) {
       this.currentNav = nav;
       this.queryParams.pageNum = 1;
@@ -971,7 +894,6 @@ export default {
           query: {
             ...this.$route.query,
             nav: nav === "home" ? undefined : nav,
-            categoryId: this.activeCategory || undefined,
             page: undefined, // 切换导航时重置页数
           },
         })
@@ -1012,7 +934,6 @@ export default {
         query: {
           page:
             this.queryParams.pageNum > 1 ? this.queryParams.pageNum : undefined,
-          categoryId: this.activeCategory || undefined,
           nav: this.currentNav === "home" ? undefined : this.currentNav,
           keyword: this.queryParams.title || undefined,
         },
@@ -1030,7 +951,6 @@ export default {
             const draft = response.data;
             this.form = {
               postId: draft.postId,
-              categoryId: draft.categoryId,
               title: draft.title || "",
               content: draft.content || "",
               isAnonymous: draft.isAnonymous || "1",
@@ -1098,9 +1018,6 @@ export default {
         //       this.$modal.msgSuccess("发布成功");
         //       this.dialogVisible = false;
         //       this.getList();
-        //       this.getCategoryList();
-        //       // 通知父组件更新左侧分类数目
-        //       this.$root.$emit('bbs:post-published', this.form.categoryId);
         //     }).catch(error => {
         //       // 后端也会检测，这里处理后端返回的敏感词错误
         //       if (error && error.includes && error.includes("敏感词")) {
@@ -1141,7 +1058,6 @@ export default {
             return;
           }
 
-          this.form.categoryId = "1";
           if (!this.isCurrentUserAdmin) {
             this.form.isAdminPush = "0";
           }
@@ -1178,8 +1094,6 @@ export default {
           this.getList();
           this.getHotPostList();
           this.getPointRankList();
-          this.getCategoryList();
-          this.$root.$emit("bbs:post-published", this.form.categoryId);
         })
         .catch((error) => {
           const message = error && error.message ? error.message : error;
@@ -1375,7 +1289,6 @@ export default {
         return;
       }
 
-      this.form.categoryId = "1";
       if (!this.isCurrentUserAdmin) {
         this.form.isAdminPush = "0";
       }
@@ -1420,7 +1333,6 @@ export default {
     resetForm() {
       this.form = {
         postId: null,
-        categoryId: null,
         title: "",
         content: "",
         isAnonymous: "1",
@@ -1435,15 +1347,6 @@ export default {
       if (this.$refs.form) {
         this.$refs.form.clearValidate();
       }
-    },
-    getCategoryTagType(categoryName) {
-      const typeMap = {
-        技术分享: "primary",
-        产品讨论: "success",
-        职场交流: "warning",
-        生活杂谈: "info",
-      };
-      return typeMap[categoryName] || "primary";
     },
     getPostTypeName(postType) {
       const typeMap = {
@@ -1549,28 +1452,6 @@ export default {
   height: 6px;
   border-radius: 50%;
   background: #409eff;
-}
-
-.category-header {
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
-}
-
-.category-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 0 0 10px 0;
-}
-
-.category-count {
-  font-size: 14px;
-  color: #999;
-}
-
-.mobile-category-selector {
-  margin-bottom: 15px;
 }
 
 .sort-options {
@@ -1875,10 +1756,6 @@ export default {
   flex-wrap: wrap;
 }
 
-.category-tag {
-  margin-right: 8px;
-}
-
 .post-title {
   font-size: 20px;
   font-weight: bold;
@@ -2047,10 +1924,6 @@ export default {
   }
 
   .sort-options {
-    margin-bottom: 15px;
-  }
-
-  .mobile-category-selector {
     margin-bottom: 15px;
   }
 }

@@ -352,9 +352,19 @@ public class BbsPostController extends BaseController
             notification.setContent("帖子《" + bbsPost.getTitle() + "》疑似风险：" + (StringUtils.isEmpty(riskReason) ? "请人工复核" : riskReason));
             notification.setTargetType("1");
             notification.setTargetId(postId);
-            notification.setFromUserId(currentUser.getUserId());
-            notification.setFromNickName(currentUser.getNickName());
-            notification.setFromAvatar(currentUser.getAvatar());
+            if ("1".equals(bbsPost.getIsAnonymous()))
+            {
+                // 匿名帖：通知里只写匿名标识，不写真实账号、昵称和头像
+                notification.setFromUserId(StringUtils.defaultString(bbsPost.getUserId()));
+                notification.setFromNickName("匿名用户");
+                notification.setFromAvatar("");
+            }
+            else
+            {
+                notification.setFromUserId(currentUser.getUserId());
+                notification.setFromNickName(currentUser.getNickName());
+                notification.setFromAvatar(currentUser.getAvatar());
+            }
             bbsNotificationService.insertBbsNotification(notification);
         }
     }

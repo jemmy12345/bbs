@@ -4,65 +4,10 @@
 // 模拟延迟
 const delay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms))
 
-// Mock分类数据
-const mockCategories = [
-  {
-    categoryId: 1,
-    categoryName: '通用社区',
-    categoryDesc: '技术讨论和经验分享',
-    icon: 'el-icon-cpu',
-    sortOrder: 1,
-    status: '0',
-    postCount: 123,
-    createTime: '2024-01-01 10:00:00'
-  },
-  {
-    categoryId: 2,
-    categoryName: '产品社区',
-    categoryDesc: '产品功能改进建议',
-    icon: 'el-icon-s-promotion',
-    sortOrder: 2,
-    status: '0',
-    postCount: 95,
-    createTime: '2024-01-01 10:00:00'
-  },
-  {
-    categoryId: 3,
-    categoryName: '网络社区',
-    categoryDesc: '工作经验和心得体会',
-    icon: 'el-icon-document',
-    sortOrder: 3,
-    status: '0',
-    postCount: 75,
-    createTime: '2024-01-01 10:00:00'
-  },
-  {
-    categoryId: 4,
-    categoryName: '人力社区',
-    categoryDesc: '生活趣事和日常分享',
-    icon: 'el-icon-sunny',
-    sortOrder: 4,
-    status: '0',
-    postCount: 54,
-    createTime: '2024-01-01 10:00:00'
-  },
-  {
-    categoryId: 5,
-    categoryName: '财务社区',
-    categoryDesc: '技术问题和求助',
-    icon: 'el-icon-question',
-    sortOrder: 5,
-    status: '0',
-    postCount: 42,
-    createTime: '2024-01-01 10:00:00'
-  }
-]
-
 // Mock帖子数据
 const mockPosts = [
   {
     postId: 1,
-    categoryId: 1,
     userId: 1,
     title: 'Vue3 Composition API 深度解析与实践',
     content: '<p>本文深入探讨Vue3 Composition API的设计理念、使用场景和最佳实践,帮助开发者更好地理解和使用Vue3的新特性...</p>',
@@ -77,7 +22,6 @@ const mockPosts = [
     delFlag: '0',
     lastReplyTime: '2024-01-15 14:30:00',
     lastReplyUser: 2,
-    categoryName: '技术分享',
     nickName: '张开发',
     avatar: 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
     createTime: '2024-01-15 09:00:00',
@@ -86,7 +30,6 @@ const mockPosts = [
   },
   {
     postId: 2,
-    categoryId: 1,
     userId: 2,
     title: '前端性能优化:从理论到实践',
     content: '<p>性能优化是前端开发中永恒的话题。本文从代码层面、构建层面、网络层面等多个维度,系统性地介绍前端性能优化的方法和技巧...</p>',
@@ -101,7 +44,6 @@ const mockPosts = [
     delFlag: '0',
     lastReplyTime: '2024-01-14 16:20:00',
     lastReplyUser: 3,
-    categoryName: '技术分享',
     nickName: '李前端',
     avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
     createTime: '2024-01-14 11:00:00',
@@ -110,7 +52,6 @@ const mockPosts = [
   },
   {
     postId: 3,
-    categoryId: 1,
     userId: 3,
     title: '微服务架构设计思考与实践',
     content: '<p>微服务架构已经成为现代应用开发的主流选择。本文分享在微服务架构设计过程中的思考和实践经验,包括服务拆分、通信方式、数据一致性等关键问题...</p>',
@@ -125,7 +66,6 @@ const mockPosts = [
     delFlag: '0',
     lastReplyTime: '2024-01-13 10:15:00',
     lastReplyUser: 1,
-    categoryName: '技术分享',
     nickName: '王架构',
     avatar: 'https://cube.elemecdn.com/9/c2/f0ee8a3c7c9638a54940382568c9dpng.png',
     createTime: '2024-01-13 14:00:00',
@@ -134,7 +74,6 @@ const mockPosts = [
   },
   {
     postId: 4,
-    categoryId: 3,
     userId: 4,
     title: '团队协作中的沟通技巧',
     content: '<p>良好的沟通是团队协作的基础。本文分享在技术团队中如何有效沟通,包括代码审查、技术讨论、问题反馈等方面的实践经验...</p>',
@@ -149,7 +88,6 @@ const mockPosts = [
     delFlag: '0',
     lastReplyTime: '2024-01-12 18:30:00',
     lastReplyUser: 2,
-    categoryName: '职场交流',
     nickName: '赵经理',
     avatar: 'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a6jpeg.jpeg',
     createTime: '2024-01-12 16:00:00',
@@ -158,7 +96,6 @@ const mockPosts = [
   },
   {
     postId: 5,
-    categoryId: 2,
     userId: 5,
     title: '产品设计中的用户体验思考',
     content: '<p>用户体验是产品成功的关键因素之一。本文从用户研究、交互设计、视觉设计等多个角度,探讨如何提升产品的用户体验...</p>',
@@ -173,7 +110,6 @@ const mockPosts = [
     delFlag: '0',
     lastReplyTime: '2024-01-11 09:00:00',
     lastReplyUser: 1,
-    categoryName: '产品讨论',
     nickName: '产品设计师',
     avatar: 'https://cube.elemecdn.com/c/9f/3fc305e9ab6d190e9629e185f952dpng.png',
     createTime: '2024-01-11 10:00:00',
@@ -259,25 +195,10 @@ const mockSensitiveWords = [
 
 // 导出Mock API函数
 export const mockBbsAPI = {
-  // 获取分类列表
-  getCategoryList: async () => {
-    await delay()
-    return {
-      code: 200,
-      msg: '操作成功',
-      data: mockCategories
-    }
-  },
-
   // 获取帖子列表
   getPostList: async (params) => {
     await delay()
     let posts = [...mockPosts]
-    
-    // 按分类筛选
-    if (params.categoryId) {
-      posts = posts.filter(p => p.categoryId === params.categoryId)
-    }
     
     // 按标题搜索
     if (params.title) {
@@ -338,7 +259,6 @@ export const mockBbsAPI = {
       status: '0',
       delFlag: '0',
       createTime: new Date().toLocaleString('zh-CN'),
-      categoryName: mockCategories.find(c => c.categoryId === data.categoryId)?.categoryName || '',
       nickName: '当前用户',
       avatar: 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
       isLiked: false,

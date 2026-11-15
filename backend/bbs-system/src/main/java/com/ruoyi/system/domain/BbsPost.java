@@ -20,8 +20,6 @@ public class BbsPost extends BaseEntity
     /** 帖子ID */
     private Long postId;
 
-    /** 分类ID */
-    private Long categoryId;
 
     /** 用户ID */
     private String userId;
@@ -81,8 +79,6 @@ public class BbsPost extends BaseEntity
     /** 最后回复用户ID */
     private String lastReplyUser;
 
-    /** 分类名称 */
-    private String categoryName;
 
     /** 用户昵称 */
     private String nickName;
@@ -140,16 +136,6 @@ public class BbsPost extends BaseEntity
     public void setPostId(Long postId)
     {
         this.postId = postId;
-    }
-
-    public Long getCategoryId()
-    {
-        return categoryId;
-    }
-
-    public void setCategoryId(Long categoryId)
-    {
-        this.categoryId = categoryId;
     }
 
     public String getUserId()
@@ -315,16 +301,6 @@ public class BbsPost extends BaseEntity
         this.lastReplyUser = lastReplyUser;
     }
 
-    public String getCategoryName()
-    {
-        return categoryName;
-    }
-
-    public void setCategoryName(String categoryName)
-    {
-        this.categoryName = categoryName;
-    }
-
     public String getNickName()
     {
         return nickName;
@@ -397,7 +373,6 @@ public class BbsPost extends BaseEntity
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("postId", getPostId())
-            .append("categoryId", getCategoryId())
             .append("userId", getUserId())
             .append("title", getTitle())
             .append("content", getContent())

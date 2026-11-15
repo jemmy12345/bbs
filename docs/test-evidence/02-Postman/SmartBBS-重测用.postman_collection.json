@@ -1,0 +1,1029 @@
+{
+  "info": {
+    "name": "Smart BBS 接口测试（重测用模板）",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "生成于 2026-11-15，按当前代码的接口路径整理，供重测使用。\n这不是论文 V8 测试时所用集合的导出，也没有实际运行过；请运行后把结果截图放到 03-截图。\n使用前先导入同目录的环境文件并填写账号、密码。"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0 登录与令牌",
+      "item": [
+        {
+          "name": "获取验证码",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/captchaImage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "captchaImage"
+              ]
+            },
+            "description": "系统参数 sys.account.captchaEnabled 为 true 时登录需要验证码。也可以不走本接口：在浏览器登录后，从浏览器中复制令牌填入环境变量 token。",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 保存验证码的 uuid；验证码图片在返回的 img 字段（Base64），需人工计算后填入环境变量 captchaCode",
+                  "var d = pm.response.json();",
+                  "if (d && d.uuid) { pm.environment.set('captchaUuid', d.uuid); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"code\": \"{{captchaCode}}\",\n  \"uuid\": \"{{captchaUuid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 仅用于保存令牌，方便后续请求使用；不是断言",
+                  "var d = pm.response.json();",
+                  "if (d && d.token) { pm.environment.set('token', d.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "当前用户信息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getInfo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getInfo"
+              ]
+            },
+            "description": "返回 roles、permissions。管理员的 permissions 为 *:*:*，其他用户为空。"
+          }
+        },
+        {
+          "name": "后台路由",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/getRouters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getRouters"
+              ]
+            },
+            "description": "只有管理员返回后台菜单，其他用户返回空数组。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 论坛交流",
+      "item": [
+        {
+          "name": "帖子列表（最新）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/list?pageNum=1&pageSize=10&sortType=latest&status=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sortType",
+                  "value": "latest"
+                },
+                {
+                  "key": "status",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "帖子列表（热门）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/list?pageNum=1&pageSize=10&sortType=hot&status=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sortType",
+                  "value": "hot"
+                },
+                {
+                  "key": "status",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "帖子详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "{{postId}}"
+              ]
+            },
+            "description": "postId 请在环境变量中填写一个已存在的帖子编号。"
+          }
+        },
+        {
+          "name": "风控预检：普通内容",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/moderation/precheck",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "moderation",
+                "precheck"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scene\": \"post\",\n  \"title\": \"接口测试标题\",\n  \"content\": \"<p>这是一段用于接口测试的普通内容。</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 保存风控预检令牌，供“发布帖子/发表评论”使用；不是断言",
+                  "var d = pm.response.json();",
+                  "if (d && d.data && d.data.moderationToken) { pm.environment.set('moderationToken', d.data.moderationToken); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "风控预检：风险内容",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/moderation/precheck",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "moderation",
+                "precheck"
+              ]
+            },
+            "description": "命中内置风险词，评论场景应返回拦截。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scene\": \"comment\",\n  \"title\": \"接口测试标题\",\n  \"content\": \"<p>我要打人。</p>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "发布帖子（实名）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post"
+              ]
+            },
+            "description": "会写入数据，请在测试库执行。标题和正文需与预检时一致，否则会重新检测。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"接口测试帖子\",\n  \"content\": \"<p>这是一段用于接口测试的普通内容。</p>\",\n  \"postType\": \"share\",\n  \"isAnonymous\": \"0\",\n  \"moderationToken\": \"{{moderationToken}}\",\n  \"tags\": [\n    {\n      \"tagName\": \"接口测试\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "评论列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/comment/list?postId={{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "comment",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "postId",
+                  "value": "{{postId}}"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "发表评论（实名）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "comment"
+              ]
+            },
+            "description": "会写入数据。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postId\": \"{{postId}}\",\n  \"content\": \"接口测试评论\",\n  \"isAnonymous\": \"0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "点赞/取消点赞帖子",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/like/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "like",
+                "{{postId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "收藏/取消收藏帖子",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/collect/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "collect",
+                "{{postId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 企业问答",
+      "item": [
+        {
+          "name": "问题列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/qa/question/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "qa",
+                "question",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "发起悬赏提问",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/qa/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "qa",
+                "question"
+              ]
+            },
+            "description": "会写入数据；悬赏大于0时会冻结积分。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"接口测试问题\",\n  \"content\": \"接口测试问题详情\",\n  \"category\": \"tech\",\n  \"rewardPoints\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "回答问题",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/qa/question/{{questionId}}/answer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "qa",
+                "question",
+                "{{questionId}}",
+                "answer"
+              ]
+            },
+            "description": "不能回答自己的问题，请换一个账号的令牌。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"接口测试回答\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "采纳答案",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/qa/question/{{questionId}}/accept/{{answerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "qa",
+                "question",
+                "{{questionId}}",
+                "accept",
+                "{{answerId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "问答知识库",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/qa/archive?pageNum=1&pageSize=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "qa",
+                "archive"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 积分",
+      "item": [
+        {
+          "name": "今日签到状态",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/checkin/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "checkin",
+                "today"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "签到",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/checkin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "checkin"
+              ]
+            },
+            "description": "每天只能成功一次。"
+          }
+        },
+        {
+          "name": "积分排行",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/points/rank?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "points",
+                "rank"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 用户提案与评审",
+      "item": [
+        {
+          "name": "提案列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "提交提案",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea"
+              ]
+            },
+            "description": "会写入数据；同一用户每天最多提交3篇，同一天不能提交同标题提案。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"接口测试提案\",\n  \"category\": \"tech\",\n  \"content\": \"接口测试提案内容\",\n  \"backgroundText\": \"当前流程存在重复录入问题\",\n  \"planText\": \"增加流程提醒和状态跟踪\",\n  \"expectedValue\": \"提升处理效率\",\n  \"visibilityScope\": \"all\",\n  \"attachmentUrls\": \"\",\n  \"relatedCase\": \"\",\n  \"teamName\": \"\",\n  \"bizValue\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "提案详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea/{{ideaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea",
+                "{{ideaId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "评审提案（初审通过）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea/{{ideaId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea",
+                "{{ideaId}}",
+                "review"
+              ]
+            },
+            "description": "需使用初审环节处理人的令牌。复审、终审把 stage 改为 L2、L3。驳回时 action 为 reject 并填写 rejectReason。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stage\": \"L1\",\n  \"action\": \"pass\",\n  \"score\": 8,\n  \"comment\": \"接口测试：初审通过\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "成果公示墙（最新）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea/wall?sortBy=latest&pageNum=1&pageSize=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea",
+                "wall"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "latest"
+                },
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "成果公示墙（点赞最多）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/idea/wall?sortBy=like&pageNum=1&pageSize=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "idea",
+                "wall"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "like"
+                },
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 后台管理（管理员令牌）",
+      "item": [
+        {
+          "name": "敏感词列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/sensitive/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "sensitive",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "提案评审配置列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/ideaStageConfig/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "ideaStageConfig",
+                "list"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "提案管理列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/ideaManage/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "ideaManage",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "参数列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/system/config/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "system",
+                "config",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "运营看板统计",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bbs/post/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bbs",
+                "post",
+                "stats"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "未读公告（用户端）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/system/notice/unread",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "system",
+                "notice",
+                "unread"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "普通用户访问后台接口（应被拒绝）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/system/user/list?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "system",
+                "user",
+                "list"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "换成普通用户的令牌执行，应返回无权限；用管理员令牌执行应返回列表。"
+          }
+        }
+      ]
+    }
+  ]
+}

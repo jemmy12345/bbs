@@ -6,7 +6,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="BbsPost" id="BbsPostResult">
         <result property="postId"         column="post_id"         />
-        <result property="categoryId"     column="category_id"     />
         <result property="userId"         column="user_id"         />
         <result property="title"          column="title"           />
         <result property="content"        column="content"         />
@@ -30,22 +29,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"       column="update_by"       />
         <result property="updateTime"     column="update_time"     />
         <result property="remark"         column="remark"         />
-        <result property="categoryName"   column="category_name"   />
         <result property="nickName"       column="nick_name"       />
         <result property="avatar"         column="avatar"         />
     </resultMap>
     
     <sql id="selectBbsPostVo">
-        select p.post_id, p.category_id, p.user_id, p.title, cast(p.content as char) as content, 
+        select p.post_id, p.user_id, p.title, cast(p.content as char) as content, 
                p.view_count, p.like_count, p.comment_count, p.collect_count, p.is_top, p.is_anonymous, p.is_admin_push,
                p.post_type, p.response_dept_id, p.status, p.audit_reason, p.del_flag, p.last_reply_time,p.create_time,p.create_by,
                p.update_by, p.update_time, p.remark,
-               c.category_name, 
                coalesce(p.response_dept_name, d.dept_name) as response_dept_name,
                case when p.is_anonymous = '1' then '匿名用户' else p.nick_name end as nick_name,
                case when p.is_anonymous = '1' then '' else p.avatar end as avatar
         from bbs_post p
-        left join bbs_category c on p.category_id = c.category_id
         left join sys_dept d on p.response_dept_id = d.dept_id and d.del_flag = '0'
     </sql>
     
@@ -66,9 +62,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             p.del_flag = '0'
             <if test="title != null and title != ''">
                 AND p.title like concat('%', #{title}, '%')
-            </if>
-            <if test="categoryId != null">
-                AND p.category_id = #{categoryId}
             </if>
             <if test="userId != null">
                 AND p.user_id = #{userId}
@@ -115,7 +108,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertBbsPost" parameterType="BbsPost" useGeneratedKeys="true" keyProperty="postId">
         insert into bbs_post
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="categoryId != null">category_id,</if>
             <if test="userId != null">user_id,</if>
             <if test="title != null and title != ''">title,</if>
             <if test="content != null">content,</if>
@@ -139,7 +131,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             create_time
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="categoryId != null">#{categoryId},</if>
             <if test="userId != null">#{userId},</if>
             <if test="title != null and title != ''">#{title},</if>
             <if test="content != null">#{content},</if>
@@ -167,7 +158,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateBbsPost" parameterType="BbsPost">
         update bbs_post
         <set>
-            <if test="categoryId != null">category_id = #{categoryId},</if>
             <if test="title != null and title != ''">title = #{title},</if>
             <if test="content != null">content = #{content},</if>
             <if test="isTop != null">is_top = #{isTop},</if>

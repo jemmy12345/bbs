@@ -3,41 +3,11 @@
 -- ----------------------------
 
 -- ----------------------------
--- 1、论坛分类表
--- ----------------------------
-drop table if exists bbs_category;
-create table bbs_category (
-  category_id       bigint(20)      not null auto_increment    comment '分类ID',
-  category_name     varchar(50)     not null                   comment '分类名称',
-  category_desc     varchar(500)    default ''                 comment '分类描述',
-  icon              varchar(100)    default ''                 comment '分类图标',
-  sort_order        int(4)          default 0                  comment '显示顺序',
-  status            char(1)         default '0'                comment '状态（0正常 1停用）',
-  post_count        int(11)        default 0                  comment '帖子数量',
-  create_by         varchar(64)     default ''                 comment '创建者',
-  create_time       datetime                                   comment '创建时间',
-  update_by         varchar(64)     default ''                 comment '更新者',
-  update_time       datetime                                   comment '更新时间',
-  remark            varchar(500)    default null               comment '备注',
-  primary key (category_id)
-) engine=innodb auto_increment=1 comment = '论坛分类表';
-
--- ----------------------------
--- 初始化-论坛分类表数据
--- ----------------------------
-insert into bbs_category values(1, '技术交流', '技术讨论和经验分享', 'el-icon-cpu', 1, '0', 0, 'admin', sysdate(), '', null, '');
-insert into bbs_category values(2, '产品建议', '产品功能改进建议', 'el-icon-s-promotion', 2, '0', 0, 'admin', sysdate(), '', null, '');
-insert into bbs_category values(3, '工作心得', '工作经验和心得体会', 'el-icon-document', 3, '0', 0, 'admin', sysdate(), '', null, '');
-insert into bbs_category values(4, '生活分享', '生活趣事和日常分享', 'el-icon-sunny', 4, '0', 0, 'admin', sysdate(), '', null, '');
-insert into bbs_category values(5, '问答求助', '技术问题和求助', 'el-icon-question', 5, '0', 0, 'admin', sysdate(), '', null, '');
-
--- ----------------------------
--- 2、帖子表
+-- 1、帖子表
 -- ----------------------------
 drop table if exists bbs_post;
 create table bbs_post (
   post_id           bigint(20)      not null auto_increment    comment '帖子ID',
-  category_id       bigint(20)      not null                   comment '分类ID',
   user_id           varchar(64)     not null                   comment '用户ID',
   title             varchar(200)    not null                   comment '标题',
   content           text                                       comment '内容',
@@ -56,14 +26,13 @@ create table bbs_post (
   update_time       datetime                                   comment '更新时间',
   remark            varchar(500)    default null               comment '备注',
   primary key (post_id),
-  key idx_category_id (category_id),
   key idx_user_id (user_id),
   key idx_create_time (create_time),
   key idx_status (status)
 ) engine=innodb auto_increment=1 comment = '帖子表';
 
 -- ----------------------------
--- 3、评论表
+-- 2、评论表
 -- ----------------------------
 drop table if exists bbs_comment;
 create table bbs_comment (
@@ -87,7 +56,7 @@ create table bbs_comment (
 ) engine=innodb auto_increment=1 comment = '评论表';
 
 -- ----------------------------
--- 4、点赞表
+-- 3、点赞表
 -- ----------------------------
 drop table if exists bbs_like;
 create table bbs_like (
@@ -102,7 +71,7 @@ create table bbs_like (
 ) engine=innodb auto_increment=1 comment = '点赞表';
 
 -- ----------------------------
--- 5、收藏表
+-- 4、收藏表
 -- ----------------------------
 drop table if exists bbs_collect;
 create table bbs_collect (
@@ -116,7 +85,7 @@ create table bbs_collect (
 ) engine=innodb auto_increment=1 comment = '收藏表';
 
 -- ----------------------------
--- 6、标签表
+-- 5、标签表
 -- ----------------------------
 drop table if exists bbs_tag;
 create table bbs_tag (
@@ -130,7 +99,7 @@ create table bbs_tag (
 ) engine=innodb auto_increment=1 comment = '标签表';
 
 -- ----------------------------
--- 7、帖子标签关联表
+-- 6、帖子标签关联表
 -- ----------------------------
 drop table if exists bbs_post_tag;
 create table bbs_post_tag (
@@ -144,7 +113,7 @@ create table bbs_post_tag (
 ) engine=innodb auto_increment=1 comment = '帖子标签关联表';
 
 -- ----------------------------
--- 8、通知表
+-- 7、通知表
 -- ----------------------------
 drop table if exists bbs_notification;
 create table bbs_notification (
