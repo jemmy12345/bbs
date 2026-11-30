@@ -691,7 +691,29 @@ public class BbsPostController extends BaseController
             return error("无权限操作");
         }
 
+        // 审核前记录待审核帖子，审核通过后补发发帖积分并记录积分流水
+        List<BbsPost> pendingPosts = new ArrayList<>();
+        for (Long postId : postIds)
+        {
+            BbsPost pending = bbsPostService.selectBbsPostById(postId);
+            if (pending != null && "2".equals(pending.getStatus()))
+            {
+                pendingPosts.add(pending);
+            }
+        }
+
         int count = bbsPostService.approvePosts(postIds);
+        for (BbsPost approved : pendingPosts)
+        {
+            if ("1".equals(approved.getIsAnonymous()))
+            {
+                bbsPointService.awardAnonymousPostPublishPoints(approved.getUserId());
+            }
+            else
+            {
+                bbsPointService.awardPostPublishPoints(approved.getUserId(), approved.getPostId());
+            }
+        }
         List<String> approvedTitles = new ArrayList<>();
         for (Long postId : postIds) {
             BbsPost bbsPost = bbsPostService.selectBbsPostById(postId);
