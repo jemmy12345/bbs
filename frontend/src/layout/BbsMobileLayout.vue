@@ -250,7 +250,7 @@ export default {
     },
     handleUserCommand(command) {
       if (command === 'profile') {
-        this.$router.push({ path: "/admin/article" });
+        this.$router.push({ path: "/admin/dashboard" });
       } else if (command === 'notification') {
         this.$router.push({ path: "/notification" });
       } else if (command === 'changePassword') {

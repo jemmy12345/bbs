@@ -271,7 +271,7 @@ export default {
       } else if (command === 'notification') {
         this.$router.push({ path: "/notification" });
       } else if (command === 'profile') {
-        this.$router.push({ path: "/admin/article" });
+        this.$router.push({ path: "/admin/dashboard" });
       } else if (command === 'changePassword') {
         this.changePwdVisible = true;
       } else if (command === 'logout') {
