@@ -262,7 +262,8 @@ export default {
           type: 'warning'
         }).then(() => {
           this.$store.dispatch('LogOut').then(() => {
-            this.$router.push({ path: '/login' });
+            // 整页刷新：清掉浏览器里已注册的动态路由，避免换账号后（如普通用户→管理员）后台二级页面404
+            window.location.href = '/bbs/login';
           });
         }).catch(() => {});
       }
