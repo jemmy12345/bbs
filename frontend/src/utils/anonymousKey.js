@@ -79,7 +79,7 @@ export function setAnonymousKey(key, options = {}) {
       // 设置一个标志位，表示密钥曾经被设置过（用于提示“曾经设置过但现在没找到”）
       localStorage.setItem(KEY_EVER_SET_FLAG, '1')
     } else {
-      // 删除浏览器侧秘钥相关记录
+      // 删除浏览器侧密钥相关记录
       localStorage.removeItem(STORAGE_KEY)
       localStorage.removeItem(KEY_EVER_SET_FLAG)
     }
@@ -144,7 +144,7 @@ export function hashAnonymousKeyForUser(key, userId) {
 }
 
 /**
- * 校验秘钥格式：6个字符，只能包含字母和数字
+ * 校验密钥格式：6个字符，只能包含字母和数字
  * @param {string} key
  * @returns {boolean}
  */

@@ -298,7 +298,7 @@
           </el-tab-pane>
         </el-tabs>
 
-        <!-- 匿名秘钥输入（查询我的匿名） -->
+        <!-- 匿名密钥输入（查询我的匿名） -->
         <AnonymousKeyDialog :visible.sync="keyDialogVisible" :key-not-found-hint="keyNotFoundHint"
           :allow-generate="false" default-key-source="manual" @confirm="onAnonymousKeyConfirm"
           @cancel="onAnonymousKeyCancel" />
@@ -424,7 +424,7 @@ export default {
       if (this.activeTab === "posts") {
         apiMethod = getMyPosts;
       } else if (this.activeTab === "anonymousPosts") {
-        // 匿名帖子：需要秘钥hash
+        // 匿名帖子：需要密钥hash
         this.loading = false;
         this.loadAnonymousPostList();
         return;
@@ -476,7 +476,7 @@ export default {
         });
     },
     loadAnonymousPostList() {
-      // 如果浏览器 localStorage 中已有秘钥：仍弹出秘钥设置框，让用户选择“从浏览器获取”或手动/生成。
+      // 如果浏览器 localStorage 中已有密钥：仍弹出密钥设置框，让用户选择“从浏览器获取”或手动/生成。
       if (hasAnonymousKeyInLocalStorage()) {
         this.keyNotFoundHint = false;
         this.pendingAnonymousLoad = true;
@@ -487,7 +487,7 @@ export default {
         return;
       }
 
-      // 无 localStorage 秘钥：如果当前仅有“会话内秘钥”，则直接查询；否则弹框提示输入。
+      // 无 localStorage 密钥：如果当前仅有“会话内密钥”，则直接查询；否则弹框提示输入。
       if (!hasAnonymousKey()) {
         this.keyNotFoundHint = hasEverSetAnonymousKey();
         this.pendingAnonymousLoad = true;

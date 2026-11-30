@@ -37,7 +37,7 @@ public class TokenService
     @Value("${token.header:Authorization}")
     private String header;
 
-    // 令牌秘钥
+    // 令牌密钥
     @Value("${token.secret:abcdefghijklmnopqrstuvwxyz}")
     private String secret;
 

@@ -435,7 +435,7 @@
       />
     </el-dialog>
 
-    <!-- 匿名秘钥设置对话框（匿名评论/回复且本地无秘钥时弹出） -->
+    <!-- 匿名密钥设置对话框（匿名评论/回复且本地无密钥时弹出） -->
     <AnonymousKeyDialog
       :visible.sync="keyDialogVisible"
       :key-not-found-hint="keyNotFoundHint"
@@ -636,9 +636,9 @@ export default {
         })
         .catch(() => {});
     },
-    /** 匿名提交拦截：确保本地秘钥存在并填充 hash 后再继续提交 */
+    /** 匿名提交拦截：确保本地密钥存在并填充 hash 后再继续提交 */
     ensureAnonymousKeyAndSubmit(payload, submitFn) {
-      // 无条件弹出秘钥设置框：每次匿名评论/回复都需要用户确认。
+      // 无条件弹出密钥设置框：每次匿名评论/回复都需要用户确认。
       this.keyNotFoundHint = hasEverSetAnonymousKey();
       this.pendingAnonymousPayload = payload;
       this.pendingAnonymousSubmit = submitFn;

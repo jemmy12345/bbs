@@ -141,7 +141,7 @@ export default {
       type: Boolean,
       default: true,
     },
-    /** When true, show "秘钥未找到，请手动输入" hint */
+    /** When true, show "密钥未找到，请手动输入" hint */
     keyNotFoundHint: {
       type: Boolean,
       default: false,

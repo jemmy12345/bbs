@@ -21,7 +21,7 @@ public class BbsComment extends BaseEntity
     /** 帖子ID */
     private Long postId;
 
-    /** 用户ID- 匿名用户为秘钥的hash值 */
+    /** 用户ID- 匿名用户为密钥的hash值 */
     private String userId;
 
     /** 父评论ID（0表示一级评论） */

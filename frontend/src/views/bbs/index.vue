@@ -406,7 +406,7 @@
       </div>
     </el-dialog>
 
-    <!-- 匿名秘钥设置对话框（匿名发帖且本地无秘钥时弹出） -->
+    <!-- 匿名密钥设置对话框（匿名发帖且本地无密钥时弹出） -->
     <AnonymousKeyDialog
       :visible.sync="keyDialogVisible"
       :key-not-found-hint="keyNotFoundHint"
@@ -1082,7 +1082,7 @@ export default {
         }
       });
     },
-    /** 实际提交帖子（含匿名秘钥哈希，若为匿名） */
+    /** 实际提交帖子（含匿名密钥哈希，若为匿名） */
     doSubmitPost(data) {
       const apiMethod = data.postId ? updatePost : addPost;
       apiMethod(data)
@@ -1257,7 +1257,7 @@ export default {
         : template.content;
       this.$modal.msgSuccess(this.$t("bbsExtra.index.tplInserted"));
     },
-    /** 匿名秘钥对话框确认：保存秘钥并提交待发帖子 */
+    /** 匿名密钥对话框确认：保存密钥并提交待发帖子 */
     onAnonymousKeyConfirm(key, rememberInBrowser) {
       setAnonymousKey(key, { rememberInBrowser });
       hashAnonymousKeyForUser(key, this.id)
@@ -1273,7 +1273,7 @@ export default {
           this.pendingPostData = null;
         });
     },
-    /** 匿名秘钥对话框取消：放弃本次发帖 */
+    /** 匿名密钥对话框取消：放弃本次发帖 */
     onAnonymousKeyCancel() {
       this.pendingPostData = null;
     },
