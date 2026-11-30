@@ -296,6 +296,63 @@
             <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
               :limit.sync="queryParams.pageSize" @pagination="handlePagination" />
           </el-tab-pane>
+
+          <el-tab-pane :label="$t('bbs.userCenter.myAnonymousPosts')" name="anonymousPosts">
+            <div class="anonymous-filter" style="margin-bottom: 12px;">
+              <el-radio-group v-model="anonymousSubType" size="small" @change="onAnonymousSubTypeChange">
+                <el-radio-button label="posts">{{ $t('bbs.userCenter.anonymousFilterPosts') }}</el-radio-button>
+                <el-radio-button label="comments">{{ $t('bbs.userCenter.anonymousFilterComments') }}</el-radio-button>
+              </el-radio-group>
+            </div>
+            <div class="post-list" v-loading="loading">
+              <template v-if="anonymousSubType === 'posts'">
+                <div v-for="post in postList" :key="post.postId" class="post-item" @click="handlePostClick(post.postId)">
+                  <div class="post-content">
+                    <div class="post-header">
+                      <h3 class="post-title">{{ truncateTitle(post.title) }}</h3>
+                      <div class="post-meta post-meta-pc">
+                        <span class="time">{{ post.createTime }}</span>
+                      </div>
+                    </div>
+                    <div class="post-stats">
+                      <span class="stat-item"><i class="el-icon-view"></i> {{ post.viewCount || 0 }}</span>
+                      <span class="stat-item"><i class="el-icon-star-on"></i> {{ post.likeCount || 0 }}</span>
+                      <span class="stat-item"><i class="el-icon-chat-line-round"></i> {{ post.commentCount || 0 }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div v-if="postList.length === 0 && !loading" class="empty-state">
+                  <i class="el-icon-document"></i>
+                  <p>{{ $t('bbs.userCenter.noData') }}</p>
+                </div>
+              </template>
+              <template v-else>
+                <div v-for="row in anonymousCommentList" :key="row.commentId" class="post-item"
+                  @click="handleAnonymousCommentRowClick(row)">
+                  <div class="post-content">
+                    <div class="post-header">
+                      <h3 class="post-title">{{ truncateAnonymousContent(row) }}</h3>
+                      <div class="post-meta post-meta-pc">
+                        <span class="time">{{ row.createTime }}</span>
+                        <span class="post-delete-action" @click.stop="deleteAnonymousComment(row.commentId)">
+                          <i class="el-icon-delete"></i> {{ $t("common.delete") }}
+                        </span>
+                      </div>
+                    </div>
+                    <div v-if="anonymousCommentPostTitle(row)" class="post-stats">
+                      <span class="stat-item">{{ $t('bbs.userCenter.anonymousReplyToPost') }}：{{ anonymousCommentPostTitle(row) }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div v-if="anonymousCommentList.length === 0 && !loading" class="empty-state">
+                  <i class="el-icon-document"></i>
+                  <p>{{ $t('bbs.userCenter.noData') }}</p>
+                </div>
+              </template>
+            </div>
+            <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
+              :limit.sync="queryParams.pageSize" @pagination="handlePagination" />
+          </el-tab-pane>
         </el-tabs>
 
         <!-- 匿名密钥输入（查询我的匿名） -->
@@ -317,6 +374,7 @@ import {
   listAnonymousPostsByKey,
   listAnonymousRepliesByKey,
 } from "@/api/bbs/usercenter";
+import { delByPersonal as delCommentByPersonal } from "@/api/bbs/comment";
 import { getAuditEnabled, listDrafts, delPost, delByPersonal } from "@/api/bbs/post";
 import { mapGetters } from "vuex";
 import Pagination from "@/components/Pagination";
@@ -547,11 +605,23 @@ export default {
     onAnonymousSubTypeChange() {
       if (this.activeTab !== "anonymousPosts") return;
       this.queryParams.pageNum = 1;
+      // 已有密钥时直接按新类型查询，不再重复弹窗
+      if (hasAnonymousKey()) {
+        this.loading = true;
+        hashAnonymousKeyForUser(getAnonymousKey(), this.id)
+          .then((keyHash) => this.fetchAnonymousByHash(keyHash))
+          .catch(() => {
+            this.$message.error(this.$t("bbs.userCenter.loadListFailed"));
+          })
+          .finally(() => {
+            this.loading = false;
+          });
+        return;
+      }
       this.loadAnonymousPostList();
     },
     onAnonymousKeyConfirm(key, rememberInBrowser) {
       setAnonymousKey(key, { rememberInBrowser });
-      this.anonymousSubType = "posts";
       this.queryParams.pageNum = 1;
       this.loading = true;
       hashAnonymousKeyForUser(key, this.id)
@@ -645,6 +715,19 @@ export default {
             .catch(() => {
               this.$modal.msgError(this.$t("bbs.userCenter.deleteFailed"));
             });
+        })
+        .catch(() => { });
+    },
+    // 删除我的匿名评论：携带匿名标识，后端比对 user_id
+    deleteAnonymousComment(commentId) {
+      this.$modal
+        .confirm(this.$t("bbs.userCenter.confirmDeletePost"))
+        .then(() => hashAnonymousKeyForUser(getAnonymousKey(), this.id))
+        .then((keyHash) => delCommentByPersonal(commentId, keyHash))
+        .then(() => {
+          this.$modal.msgSuccess(this.$t("bbs.userCenter.deleteSuccess"));
+          this.loadPostList();
+          this.loadStats();
         })
         .catch(() => { });
     },
